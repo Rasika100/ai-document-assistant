@@ -1,5 +1,8 @@
+from backend.app.embedding import generate_embeddings
+from backend.app.vector_store import store_chunks, document_exists
 from fastapi import FastAPI, UploadFile, File
 import pymupdf
+import hashlib
 
 app = FastAPI()
 
@@ -33,6 +36,15 @@ def split_into_chunks(text, chunk_size=300, overlap=50):
 async def upload_pdf(file: UploadFile = File(...)):
     content = await file.read()
     
+    document_hash = hashlib.sha256(content).hexdigest()
+    
+    # check if document already available in db
+    if document_exists(document_hash):
+        return {
+            "message": "Document already exists",
+            "filename": file.filename
+        }
+    
     document = pymupdf.open(stream=content, filename="pdf")
     page_count = len(document)
 
@@ -49,8 +61,22 @@ async def upload_pdf(file: UploadFile = File(...)):
                 "page_number": page_number + 1,
                 "text": chunk
                 })
+            
+    texts = [chunk["text"] for chunk in all_chunks]
+    embeddings = generate_embeddings(texts)
+    
+    store_chunks(
+        all_chunks,
+        embeddings,
+        document_hash,
+        file.filename
+        )
+    
+    
     return {
-        "extracted_text": all_chunks
+        "message": "Document processed and stored successfully",
+        "filename": file.filename,
+        "total_chunks": len(all_chunks)
         }
     
     
