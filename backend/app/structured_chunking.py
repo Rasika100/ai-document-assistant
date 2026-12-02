@@ -237,24 +237,3 @@ def chunk_sections(sections):
 
     return chunks
 
-if __name__ == "__main__":
-
-    long_paragraph = "Employees must protect company information. " * 60
-
-    test_sections = [
-        {
-            "section_number": "1",
-            "section_title": "Introduction",
-            "parent_section": None,
-            "level": "main",
-            "text": long_paragraph,
-            "page_numbers": [1]
-        }
-    ]
-
-    test_chunks = chunk_sections(test_sections)
-
-    for index, chunk in enumerate(test_chunks):
-        print(f"\nCHUNK {index + 1}")
-        print("Tokens:", count_tokens(chunk["text"]))
-        print("Text preview:", chunk["text"][:100])
