@@ -164,7 +164,7 @@ def chunk_sections(sections):
                 continue
 
             paragraph_tokens = count_tokens(paragraph)
-
+            
             # Handle a paragraph larger than the chunk size
             if paragraph_tokens > CHUNK_SIZE:
 
@@ -236,4 +236,5 @@ def chunk_sections(sections):
             })
 
     return chunks
+
 

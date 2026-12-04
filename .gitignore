@@ -10,3 +10,5 @@ __pycache__/
 
 # Test documents
 data/
+
+test_document_id.py

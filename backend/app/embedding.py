@@ -14,6 +14,7 @@ def count_tokens(text):
 
     return len(encoded["input_ids"])
 
+
 def generate_embeddings(texts):
     embeddings = model.encode(texts)
     return embeddings
