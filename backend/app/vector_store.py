@@ -8,7 +8,6 @@ client = chromadb.PersistentClient(
 collection = client.get_or_create_collection(
     name="documents"
 )
-
         
 def store_chunks(chunks, embeddings, document_hash, document_id, filename):
 
@@ -53,17 +52,39 @@ def document_exists(document_hash):
     return len(results["ids"]) > 0
 
 
-def search_chunks(query_embedding,document_id, n_results=5):
+def search_chunks(query_embedding,document_id, n_results=5): 
+    DISTANCE_THRESHOLD = 1.3
     results = collection.query(
         query_embeddings=[query_embedding.tolist()],
         n_results=n_results,
         where={"document_id": document_id}
     ) 
+    
+    filtered_documents = []
+    filtered_metadatas = []
+    filtered_distances = []
+    
+    for document, metadata, distance in zip(
+        results["documents"][0],
+        results["metadatas"][0],
+        results["distances"][0]
+    ):
+        if distance <= DISTANCE_THRESHOLD:
+            filtered_documents.append(document)
+            filtered_metadatas.append(metadata)
+            filtered_distances.append(distance)
+    
     return {
-        "documents": results["documents"][0],
-        "metadatas": results["metadatas"][0],
-        "distances": results["distances"][0]
+        "documents": filtered_documents,
+        "metadatas": filtered_metadatas,
+        "distances": filtered_distances
     }
     
 
-    
+def get_document_chunks(document_id):
+    results = collection.get(
+        where={"document_id": document_id},
+        include=["documents", "metadatas"]
+    ) 
+    return results
+
