@@ -9,9 +9,11 @@ from backend.app.vector_store import (
     store_chunks,
     search_chunks
 )
-
 from backend.app.embedding import (
     generate_embeddings
+)
+from backend.app.bm25_retriever import (
+    get_or_create_bm25
 )
 import uuid
 from fastapi import FastAPI, UploadFile, File
@@ -116,12 +118,30 @@ async def upload_pdf(file: UploadFile = File(...)):
         document_id,
         file.filename or "uploaded.pdf"
     )
+    documents = [chunk["text"] for chunk in chunks]
+    bm25, chunk_ids = get_or_create_bm25(
+        documents,
+        stored_chunks,
+        document_id
+    )
+    
+    # Verify ChromaDB storage
+    print("ChromaDB chunks:", len(stored_chunks))
+
+# Verify BM25 index
+    print("BM25 chunk IDs:", len(chunk_ids))
+
+# Verify ID consistency
+    print("IDs match:", stored_chunks == chunk_ids)
+
+# Verify BM25 model
+    print("BM25 model:", type(bm25).__name__)
 
     return {
         "message": "Document uploaded and stored successfully",
         "document_id": document_id,
         "filename": file.filename,
-        "total_chunks": stored_chunks,
+        "total_chunks": len(stored_chunks),
         "total_embeddings": len(embeddings),
         "embedding_dimensions": len(embeddings[0]) if len(embeddings) > 0 else 0
     }

@@ -40,7 +40,7 @@ def store_chunks(chunks, embeddings, document_hash, document_id, filename):
         metadatas=metadatas
     )
 
-    return len(ids)
+    return ids
 
     
 def document_exists(document_hash):
