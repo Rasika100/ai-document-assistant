@@ -7,13 +7,18 @@ from backend.app.structured_chunking import (
 from backend.app.vector_store import (
     document_exists,
     store_chunks,
-    search_chunks
+    search_chunks,
+    get_chunks_by_ids
 )
 from backend.app.embedding import (
     generate_embeddings
 )
 from backend.app.bm25_retriever import (
-    get_or_create_bm25
+    get_or_create_bm25,
+    retrieve_bm25
+)
+from backend.app.rrf import (
+    reciprocal_rank_fusion
 )
 import uuid
 from fastapi import FastAPI, UploadFile, File
@@ -125,17 +130,6 @@ async def upload_pdf(file: UploadFile = File(...)):
         document_id
     )
     
-    # Verify ChromaDB storage
-    print("ChromaDB chunks:", len(stored_chunks))
-
-# Verify BM25 index
-    print("BM25 chunk IDs:", len(chunk_ids))
-
-# Verify ID consistency
-    print("IDs match:", stored_chunks == chunk_ids)
-
-# Verify BM25 model
-    print("BM25 model:", type(bm25).__name__)
 
     return {
         "message": "Document uploaded and stored successfully",
@@ -149,12 +143,56 @@ async def upload_pdf(file: UploadFile = File(...)):
 # Ask Question
 @app.post("/ask")
 async def ask_question(question: str, document_id: str):
-    
+
+    # Dense retrieval
     query_embedding = generate_embeddings([question])[0]
-    
-    results = search_chunks(
-        query_embedding,
-        document_id
+    dense_results = search_chunks(query_embedding, document_id)
+
+    # BM25 retrieval
+    bm25_results = retrieve_bm25(question, document_id)
+
+
+
+    print("DENSE RESULTS:", dense_results["ids"])
+    print("BM25 RESULTS:", bm25_results)
+    chunk_ids = [result["chunk_id"] for result in bm25_results]
+
+    bm25_chunks = get_chunks_by_ids(chunk_ids)
+
+    for chunk_id in chunk_ids:
+        print("\nCHUNK:", chunk_id)
+        print(bm25_chunks[chunk_id]["text"])
+
+
+
+
+    # Find RRF scores
+    rrf_results = reciprocal_rank_fusion(
+        dense_results,
+        bm25_results
     )
     
-    return results
+    # Extract chunk IDs from tuple
+    rrf_chunk_ids = [
+        chunk_id
+        for chunk_id, score in rrf_results
+    ]
+
+    # Retrieve actual text and metadata from ChromaDB
+    chunks = get_chunks_by_ids(rrf_chunk_ids)
+
+    final_results = []
+    
+    for chunk_id, score in rrf_results:
+        if chunk_id in chunks:
+            final_results.append({
+            "chunk_id": chunk_id,
+            "rrf_score": score,
+            "text": chunks[chunk_id]["text"],
+            "metadata": chunks[chunk_id]["metadata"]
+        })
+
+    return {
+        "results": final_results     
+    }
+    

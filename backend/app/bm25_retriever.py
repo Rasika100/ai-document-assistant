@@ -60,3 +60,23 @@ def get_or_create_bm25(documents, chunk_ids, document_id):
     save_bm25(bm25, chunk_ids, document_id)
     
     return bm25, chunk_ids
+
+# Retrive top scoring chunk and their scores
+def retrieve_bm25(query, document_id, top_k=5):
+    bm25, chunk_ids = load_bm25(document_id)
+    query_tokens = tokenize_text(query)
+    scores = bm25.get_scores(query_tokens)
+    ranked_indices = scores.argsort()[::-1]
+    top_indices = ranked_indices[:top_k]
+    
+    results = []
+    for index in top_indices:
+        # Remove non relevant chunks
+        if scores[index] <= 0:
+            continue
+        results.append({
+            "chunk_id": chunk_ids[index],
+            "score": float(scores[index])
+        })
+        
+    return results
