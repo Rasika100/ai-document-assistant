@@ -20,6 +20,9 @@ from backend.app.bm25_retriever import (
 from backend.app.rrf import (
     reciprocal_rank_fusion
 )
+from backend.app.reranker import (
+    rerank_chunks
+)
 import uuid
 from fastapi import FastAPI, UploadFile, File
 import pymupdf
@@ -152,20 +155,6 @@ async def ask_question(question: str, document_id: str):
     bm25_results = retrieve_bm25(question, document_id)
 
 
-
-    print("DENSE RESULTS:", dense_results["ids"])
-    print("BM25 RESULTS:", bm25_results)
-    chunk_ids = [result["chunk_id"] for result in bm25_results]
-
-    bm25_chunks = get_chunks_by_ids(chunk_ids)
-
-    for chunk_id in chunk_ids:
-        print("\nCHUNK:", chunk_id)
-        print(bm25_chunks[chunk_id]["text"])
-
-
-
-
     # Find RRF scores
     rrf_results = reciprocal_rank_fusion(
         dense_results,
@@ -192,7 +181,9 @@ async def ask_question(question: str, document_id: str):
             "metadata": chunks[chunk_id]["metadata"]
         })
 
+    reranked_results = rerank_chunks(question, final_results)
+    
     return {
-        "results": final_results     
+        "results": reranked_results     
     }
     
