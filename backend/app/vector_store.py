@@ -106,3 +106,25 @@ def get_chunks_by_ids(chunk_ids):
             "metadata": results["metadatas"][index]
         }
     return chunks
+
+# Display existing documents
+def list_documents():
+
+    results = collection.get(
+        include=["metadatas"]
+    )
+
+    documents = {}
+
+    for metadata in results["metadatas"]:
+
+        document_id = metadata["document_id"]
+        filename = metadata["filename"]
+
+        if document_id not in documents:
+            documents[document_id] = {
+                "document_id": document_id,
+                "filename": filename
+            }
+
+    return list(documents.values())

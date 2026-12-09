@@ -8,7 +8,8 @@ from backend.app.vector_store import (
     document_exists,
     store_chunks,
     search_chunks,
-    get_chunks_by_ids
+    get_chunks_by_ids,
+    list_documents
 )
 from backend.app.embedding import (
     generate_embeddings
@@ -26,6 +27,9 @@ from backend.app.reranker import (
 from backend.app.llm import (
     build_context,
     generate_answer
+)
+from backend.app.document_manager import (
+    delete_document
 )
 import uuid
 from fastapi import FastAPI, UploadFile, File
@@ -137,7 +141,6 @@ async def upload_pdf(file: UploadFile = File(...)):
         document_id
     )
     
-
     return {
         "message": "Document uploaded and stored successfully",
         "document_id": document_id,
@@ -146,6 +149,7 @@ async def upload_pdf(file: UploadFile = File(...)):
         "total_embeddings": len(embeddings),
         "embedding_dimensions": len(embeddings[0]) if len(embeddings) > 0 else 0
     }
+
 
 # Ask Question
 @app.post("/ask")
@@ -198,3 +202,23 @@ async def ask_question(question: str, document_id: str):
         "answer": answer     
     }
     
+    
+# Get the dropdown info for available documents
+@app.get("/documents")
+async def get_documents():
+    
+    documents = list_documents()
+    
+    return {"documents": documents}
+
+
+# Delete selected document
+@app.delete("/documents/{document_id}")
+async def remove_document(document_id: str):
+    
+    deleted = delete_document(document_id)
+    
+    if not deleted:
+        return {"message": "Document not found"}
+    
+    return {"message": "Document deleted successfully"}
