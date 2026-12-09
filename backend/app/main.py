@@ -23,6 +23,10 @@ from backend.app.rrf import (
 from backend.app.reranker import (
     rerank_chunks
 )
+from backend.app.llm import (
+    build_context,
+    generate_answer
+)
 import uuid
 from fastapi import FastAPI, UploadFile, File
 import pymupdf
@@ -181,9 +185,16 @@ async def ask_question(question: str, document_id: str):
             "metadata": chunks[chunk_id]["metadata"]
         })
 
+    # Cross encoder
     reranked_results = rerank_chunks(question, final_results)
     
+    # context generation
+    context = build_context(reranked_results )
+    
+    # Answer generation
+    answer = generate_answer(question, context)
+    
     return {
-        "results": reranked_results     
+        "answer": answer     
     }
     

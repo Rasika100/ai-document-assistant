@@ -16,3 +16,4 @@ test_document_id.py
 test_bm25.py
 reset_chroma.py
 verify_storage.py
+test_gemini.py
