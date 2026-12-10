@@ -1,4 +1,4 @@
-
+from fastapi.middleware.cors import CORSMiddleware
 from backend.app.structured_chunking import (
     split_into_sections,
     classify_front_matter,
@@ -37,6 +37,15 @@ import pymupdf
 import hashlib
 
 app = FastAPI()
+
+# Declare Frontend origin as allowed in CORS configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://127.0.0.1:5500"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/")

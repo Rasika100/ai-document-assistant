@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Document Assistant</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Header -->
+        <header class="app-header">
+            <div>
+                <h1>AI Document Assistant</h1>
+                <p>Ask questions. Get answers from your documents.</p>
+            </div>
+            <span class="status">● Local RAG</span>
+        </header>
+
+        <!-- Document Management -->
+        <section class="document-panel">
+
+            <h2>Manage Documents</h2>
+
+            <label for="documentSelect">Select a document</label>
+
+            <select id="documentSelect">
+                <option value="">Choose a PDF</option>
+            </select>
+
+            <div class="document-actions">
+
+                <div class="upload-section">
+                    <input type="file" id="fileInput" accept=".pdf">
+                    <button id="uploadButton">Upload PDF</button>
+                </div>
+
+                <button id="deleteButton" class="delete-button">
+                    Delete Selected Document
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- Chat Section -->
+        <main class="chat-container">
+
+            <div class="chat-header">
+                <h2>Chat with your Document</h2>
+                <p>Ask anything related to the selected PDF.</p>
+            </div>
+
+            <div id="chatArea" class="chat-area">
+                <div class="welcome-message">
+                    <h3>How can I help you?</h3>
+                    <p>Select a document and ask your first question.</p>
+                </div>
+            </div>
+
+            <!-- Question Input -->
+            <div class="question-section">
+
+                <input
+                    type="text"
+                    id="questionInput"
+                    placeholder="Ask something about your document..."
+                >
+
+                <button id="sendButton">Send</button>
+
+            </div>
+
+        </main>
+
+        <footer>
+            AI Document Assistant | Powered by RAG
+        </footer>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
