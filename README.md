@@ -8,6 +8,10 @@ Finding specific information in lengthy PDF documents can be time-consuming. Thi
 
 Instead of relying solely on the LLM's general knowledge, the application retrieves relevant information from uploaded documents and uses it as context for answer generation.
 
+## 🎥 Project Demo Video
+
+[Watch Project Demo](https://github.com/user-attachments/assets/7f69ca97-730a-493a-8e5c-cb39b9f03226)
+
 ## Features
 
 - **PDF Upload:** Upload PDF documents for processing.
